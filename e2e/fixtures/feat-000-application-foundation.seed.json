@@ -1,0 +1,38 @@
+{
+  "requests": [
+    {
+      "id": "preview-health",
+      "method": "GET",
+      "path": "/api/health"
+    },
+    {
+      "id": "react-entry-point",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "id": "referenced-application-asset",
+      "method": "GET",
+      "assetFromEntryPoint": {
+        "requestId": "react-entry-point",
+        "attribute": "href-or-src",
+        "pathPrefix": "/assets/"
+      }
+    },
+    {
+      "id": "missing-application-asset",
+      "method": "GET",
+      "path": "/assets/asset-that-does-not-exist.css"
+    }
+  ],
+  "scenarios": {
+    "FAC-001": [
+      "preview-health"
+    ],
+    "FAC-002": [
+      "react-entry-point",
+      "referenced-application-asset",
+      "missing-application-asset"
+    ]
+  }
+}
