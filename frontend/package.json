@@ -3,6 +3,14 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build"
   },
+  "jest": {
+    "collectCoverageFrom": [
+      "src/App.test.cjs"
+    ],
+    "forceCoverageMatch": [
+      "**/*.test.cjs"
+    ]
+  },
   "dependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -26,4 +26,21 @@ export default [
       ...reactHooks.configs.recommended.rules,
     },
   },
+  {
+    files: ['src/main.jsx'],
+    rules: {
+      'no-unused-vars': 'off',
+    },
+  },
+  {
+    files: ['**/*.test.cjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      globals: {
+        ...globals.node,
+        ...globals.jest,
+      },
+      sourceType: 'commonjs',
+    },
+  },
 ];
