@@ -49,3 +49,23 @@ logs, and run an uptime check against `GET /`. Send uptime alerts to the
 business-designated alert recipient. Provider choice, production address
 and alert destination remain deployment decisions outside the application
 code.
+
+## Preview Task Fixture
+
+BuildIQ previews may seed isolated browser verification data by running
+this command from `backend/`:
+
+```sh
+python -m api.seed_demo_data
+```
+
+The command writes `.buildiq/preview-task-list.json` only when the file is
+missing and leaves existing records unchanged on rerun. The file is a
+local harness artifact, ignored by version control, outside the frontend
+build, and not served by FastAPI.
+
+An isolated browser verification harness may read just that JSON artifact
+and install it into its own browser storage under
+`simple-to-do-list:tasks:v1` before visiting `/`. The application itself
+does not fetch this file, run the seed command during startup, or preload
+these records.
