@@ -94,3 +94,4 @@ htmlcov/
 # Backend process/runtime artifacts
 *.pid
 *.log
+backend/.buildiq/
