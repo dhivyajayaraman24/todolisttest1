@@ -46,6 +46,7 @@ export default function App() {
   };
 
   const addTask = (title) => {
+    setStatusMessage('');
     const result = taskList.createTask(title);
 
     if (result.ok) {
@@ -56,11 +57,19 @@ export default function App() {
   };
 
   const toggleTask = (taskId) => {
+    setStatusMessage('');
     const result = taskList.toggleTask(taskId);
 
     if (result.ok) {
       setStatusMessage(result.message);
     }
+
+    return result;
+  };
+
+  const reloadTasks = () => {
+    setStatusMessage('');
+    taskList.reloadTasks();
   };
 
   return (
@@ -101,6 +110,8 @@ export default function App() {
           status={taskList.status}
           tasks={taskList.tasks}
           message={taskList.message}
+          listMessage={taskList.listMessage}
+          onReloadTasks={reloadTasks}
           onToggleTask={toggleTask}
         />
 
