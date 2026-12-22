@@ -1,4 +1,24 @@
-import { TASK_STATUS_DONE, countTasks } from './taskModel.js';
+import { TASK_STATUS } from './taskModel.js';
+
+const countTasks = (tasks) => tasks.reduce((counts, task) => {
+  if (task.status === TASK_STATUS.DONE) {
+    return {
+      ...counts,
+      done: counts.done + 1,
+      total: counts.total + 1,
+    };
+  }
+
+  return {
+    ...counts,
+    open: counts.open + 1,
+    total: counts.total + 1,
+  };
+}, {
+  done: 0,
+  open: 0,
+  total: 0,
+});
 
 function ChecklistIcon() {
   return (
@@ -25,7 +45,7 @@ function LockIcon() {
 }
 
 function StatusPill({ status }) {
-  const isDone = status === TASK_STATUS_DONE;
+  const isDone = status === TASK_STATUS.DONE;
 
   return (
     <span className={`status-pill ${isDone ? 'status-pill-done' : 'status-pill-open'}`}>
@@ -47,20 +67,48 @@ function EmptyState() {
   );
 }
 
-function LoadError({ message }) {
+function LoadError({ message, onReloadTasks }) {
   return (
-    <div className="list-alert-region" aria-live="assertive">
+    <div className="list-alert-region" aria-live="assertive" aria-atomic="true">
       <p className="inline-alert list-alert" role="alert">
         <AlertIcon />
         <span>{message}</span>
       </p>
+      <button className="reload-tasks-button" type="button" onClick={onReloadTasks}>
+        Reload saved tasks
+      </button>
     </div>
   );
 }
 
-export default function TaskList({ status, tasks, message, onToggleTask }) {
+function LoadingState() {
+  return (
+    <div className="loading-tasks" aria-live="polite">
+      Loading saved tasks.
+    </div>
+  );
+}
+
+export default function TaskList({
+  listMessage,
+  message,
+  onReloadTasks,
+  onToggleTask,
+  status,
+  tasks,
+}) {
   const isReady = status === 'ready';
   const counts = countTasks(tasks);
+
+  const toggleTask = (taskId, event) => {
+    const button = event.currentTarget;
+    const result = onToggleTask(taskId);
+
+    if (result?.ok) {
+      button.focus();
+      button.scrollIntoView({ block: 'nearest' });
+    }
+  };
 
   return (
     <section className="task-list-section" aria-labelledby="task-list-heading">
@@ -73,14 +121,27 @@ export default function TaskList({ status, tasks, message, onToggleTask }) {
         )}
       </div>
 
-      {status === 'unavailable' && <LoadError message={message} />}
+      {status === 'loading' && <LoadingState />}
+
+      {status === 'unavailable' && (
+        <LoadError message={message} onReloadTasks={onReloadTasks} />
+      )}
+
+      {listMessage && (
+        <div className="list-alert-region" aria-live="assertive" aria-atomic="true">
+          <p className="inline-alert list-alert" role="alert">
+            <AlertIcon />
+            <span>{listMessage}</span>
+          </p>
+        </div>
+      )}
 
       {isReady && tasks.length === 0 && <EmptyState />}
 
       {isReady && tasks.length > 0 && (
         <ul className="task-items">
           {tasks.map((task) => {
-            const isDone = task.status === TASK_STATUS_DONE;
+            const isDone = task.status === TASK_STATUS.DONE;
             const actionLabel = isDone ? 'Reopen' : 'Mark done';
 
             return (
@@ -94,7 +155,8 @@ export default function TaskList({ status, tasks, message, onToggleTask }) {
                 <button
                   className="task-row-action"
                   type="button"
-                  onClick={() => onToggleTask(task.id)}
+                  onClick={(event) => toggleTask(task.id, event)}
+                  disabled={!isReady}
                   aria-label={`${actionLabel}: ${task.title}`}
                 >
                   {actionLabel}

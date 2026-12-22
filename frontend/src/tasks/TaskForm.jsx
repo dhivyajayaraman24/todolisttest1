@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 function PlusIcon() {
   return (
@@ -18,7 +18,9 @@ function AlertIcon() {
 
 export default function TaskForm({ isReady, onAddTask }) {
   const [title, setTitle] = useState('');
-  const [formMessage, setFormMessage] = useState('');
+  const [saveMessage, setSaveMessage] = useState('');
+  const [titleError, setTitleError] = useState('');
+  const titleInputRef = useRef(null);
 
   const submitTask = (event) => {
     event.preventDefault();
@@ -26,19 +28,36 @@ export default function TaskForm({ isReady, onAddTask }) {
     const trimmedTitle = title.trim();
 
     if (trimmedTitle === '') {
-      setFormMessage('Enter a task title before adding it.');
+      setSaveMessage('');
+      setTitleError('Enter a task title.');
+      titleInputRef.current?.focus();
       return;
     }
+
+    setSaveMessage('');
+    setTitleError('');
 
     const result = onAddTask(trimmedTitle);
 
     if (result.ok) {
       setTitle('');
-      setFormMessage('');
+      setSaveMessage('');
+      setTitleError('');
+      titleInputRef.current?.focus();
       return;
     }
 
-    setFormMessage(result.message);
+    setSaveMessage(result.message);
+  };
+
+  const updateTitle = (event) => {
+    const nextTitle = event.target.value;
+
+    setTitle(nextTitle);
+
+    if (nextTitle.trim() !== '') {
+      setTitleError('');
+    }
   };
 
   return (
@@ -51,12 +70,15 @@ export default function TaskForm({ isReady, onAddTask }) {
           <label htmlFor="task-title">Task title</label>
           <input
             id="task-title"
+            ref={titleInputRef}
             name="task-title"
             type="text"
             placeholder="e.g., Send invoice"
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={updateTitle}
             disabled={!isReady}
+            aria-describedby={titleError ? 'task-title-error' : undefined}
+            aria-invalid={titleError ? 'true' : undefined}
             autoComplete="off"
           />
         </div>
@@ -66,10 +88,16 @@ export default function TaskForm({ isReady, onAddTask }) {
         </button>
       </form>
       <div className="form-alert-region" aria-live="assertive">
-        {formMessage && (
+        {titleError && (
+          <p id="task-title-error" className="inline-alert" role="alert">
+            <AlertIcon />
+            <span>{titleError}</span>
+          </p>
+        )}
+        {saveMessage && (
           <p className="inline-alert" role="alert">
             <AlertIcon />
-            <span>{formMessage}</span>
+            <span>{saveMessage}</span>
           </p>
         )}
       </div>
