@@ -1,0 +1,263 @@
+{
+  "storageKey": "simple-to-do-list:tasks:v1",
+  "tasks": [
+    {
+      "id": "task-send-invoice-open",
+      "title": "Send invoice",
+      "status": "open"
+    },
+    {
+      "id": "task-prepare-weekly-plan-open",
+      "title": "Prepare weekly plan",
+      "status": "open"
+    },
+    {
+      "id": "task-renew-parking-permit-done",
+      "title": "Renew parking permit",
+      "status": "done"
+    },
+    {
+      "id": "task-renew-parking-permit-open",
+      "title": "Renew parking permit",
+      "status": "open"
+    },
+    {
+      "id": "task-call-alex-open",
+      "title": "Call Alex",
+      "status": "open"
+    },
+    {
+      "id": "task-call-alex-done",
+      "title": "Call Alex",
+      "status": "done"
+    }
+  ],
+  "cases": [
+    {
+      "id": "case-fac001-first-use-add-by-click",
+      "storageCondition": "missing",
+      "initialTaskIds": [],
+      "titleInputAfterLaunch": "Send invoice",
+      "submitMethod": "button",
+      "expectedTaskTitle": "Send invoice"
+    },
+    {
+      "id": "case-fac001-first-use-add-by-enter",
+      "storageCondition": "missing",
+      "initialTaskIds": [],
+      "titleInputAfterLaunch": "Send invoice",
+      "submitMethod": "enter",
+      "expectedTaskTitle": "Send invoice"
+    },
+    {
+      "id": "case-fac002-empty-title",
+      "storageCondition": "missing",
+      "initialTaskIds": [],
+      "rawTitleInput": "",
+      "correctedTitleInput": "Send invoice"
+    },
+    {
+      "id": "case-fac002-spaces-title",
+      "storageCondition": "missing",
+      "initialTaskIds": [],
+      "rawTitleInput": "   ",
+      "correctedTitleInput": "Renew parking permit"
+    },
+    {
+      "id": "case-fac003-mark-done",
+      "storageCondition": "valid",
+      "initialTaskIds": [
+        "task-send-invoice-open",
+        "task-prepare-weekly-plan-open"
+      ],
+      "targetTaskId": "task-send-invoice-open",
+      "unaffectedTaskIds": [
+        "task-prepare-weekly-plan-open"
+      ]
+    },
+    {
+      "id": "case-fac003-reopen",
+      "storageCondition": "valid",
+      "initialTaskIds": [
+        "task-send-invoice-open",
+        "task-renew-parking-permit-done"
+      ],
+      "targetTaskId": "task-renew-parking-permit-done",
+      "unaffectedTaskIds": [
+        "task-send-invoice-open"
+      ]
+    },
+    {
+      "id": "case-fac003-equal-title-identity",
+      "storageCondition": "valid",
+      "initialTaskIds": [
+        "task-call-alex-open",
+        "task-call-alex-done"
+      ],
+      "targetTaskId": "task-call-alex-open",
+      "unaffectedTaskIds": [
+        "task-call-alex-done"
+      ]
+    },
+    {
+      "id": "case-fac004-refresh-and-restart",
+      "storageCondition": "missing",
+      "initialTaskIds": [],
+      "titleInputsAfterLaunch": [
+        "Send invoice",
+        "Prepare weekly plan"
+      ],
+      "taskToCompleteTitle": "Send invoice",
+      "sameProfileAndOrigin": true
+    },
+    {
+      "id": "case-fac004-reopened-task-persists",
+      "storageCondition": "valid",
+      "initialTaskIds": [
+        "task-send-invoice-open",
+        "task-renew-parking-permit-done"
+      ],
+      "targetTaskId": "task-renew-parking-permit-done",
+      "recoveryTaskIds": [
+        "task-send-invoice-open",
+        "task-renew-parking-permit-open"
+      ],
+      "sameProfileAndOrigin": true
+    },
+    {
+      "id": "case-fac005-add-write-failure",
+      "storageCondition": "write failure",
+      "initialTaskIds": [
+        "task-prepare-weekly-plan-open"
+      ],
+      "titleInputAfterLaunch": "Send invoice",
+      "storedRecordMustRemainTaskIds": [
+        "task-prepare-weekly-plan-open"
+      ]
+    },
+    {
+      "id": "case-fac005-add-retry-after-recovery",
+      "storageCondition": "valid",
+      "initialTaskIds": [
+        "task-prepare-weekly-plan-open"
+      ],
+      "titleInputAfterLaunch": "Send invoice",
+      "priorFailedTitleInput": "Send invoice",
+      "storedRecordMustRemainTaskIds": [
+        "task-prepare-weekly-plan-open"
+      ]
+    },
+    {
+      "id": "case-fac006-complete-write-failure",
+      "storageCondition": "write failure",
+      "initialTaskIds": [
+        "task-send-invoice-open",
+        "task-prepare-weekly-plan-open"
+      ],
+      "targetTaskId": "task-send-invoice-open",
+      "storedRecordMustRemainTaskIds": [
+        "task-send-invoice-open",
+        "task-prepare-weekly-plan-open"
+      ]
+    },
+    {
+      "id": "case-fac006-reopen-write-failure",
+      "storageCondition": "write failure",
+      "initialTaskIds": [
+        "task-send-invoice-open",
+        "task-renew-parking-permit-done"
+      ],
+      "targetTaskId": "task-renew-parking-permit-done",
+      "storedRecordMustRemainTaskIds": [
+        "task-send-invoice-open",
+        "task-renew-parking-permit-done"
+      ]
+    },
+    {
+      "id": "case-fac007-read-unavailable",
+      "storageCondition": "read unavailable",
+      "initialTaskIds": [],
+      "storedRecordMustRemainTaskIds": [
+        "task-send-invoice-open",
+        "task-renew-parking-permit-done"
+      ],
+      "recoveryTaskIds": [
+        "task-send-invoice-open",
+        "task-renew-parking-permit-done"
+      ]
+    },
+    {
+      "id": "case-fac007-malformed-record",
+      "storageCondition": "malformed",
+      "initialTaskIds": [],
+      "invalidRawStorageValue": "{\"id\":\"broken-record\"}",
+      "recoveryTaskIds": [
+        "task-send-invoice-open",
+        "task-renew-parking-permit-done"
+      ]
+    },
+    {
+      "id": "case-fac007-invalid-record",
+      "storageCondition": "invalid record",
+      "initialTaskIds": [],
+      "invalidRawStorageValue": "[{\"id\":\"task-broken\",\"title\":\"\",\"status\":\"open\"}]",
+      "recoveryTaskIds": [
+        "task-send-invoice-open",
+        "task-renew-parking-permit-done"
+      ]
+    },
+    {
+      "id": "case-fac008-theme-switching",
+      "storageCondition": "valid",
+      "initialTaskIds": [
+        "task-prepare-weekly-plan-open"
+      ],
+      "titleInputAfterLaunch": "Send invoice",
+      "themeSequence": [
+        "dark",
+        "light"
+      ]
+    },
+    {
+      "id": "case-fac008-keyboard-skip-link",
+      "storageCondition": "missing",
+      "initialTaskIds": []
+    }
+  ],
+  "scenarios": {
+    "FAC-001": [
+      "case-fac001-first-use-add-by-click",
+      "case-fac001-first-use-add-by-enter"
+    ],
+    "FAC-002": [
+      "case-fac002-empty-title",
+      "case-fac002-spaces-title"
+    ],
+    "FAC-003": [
+      "case-fac003-mark-done",
+      "case-fac003-reopen",
+      "case-fac003-equal-title-identity"
+    ],
+    "FAC-004": [
+      "case-fac004-refresh-and-restart",
+      "case-fac004-reopened-task-persists"
+    ],
+    "FAC-005": [
+      "case-fac005-add-write-failure",
+      "case-fac005-add-retry-after-recovery"
+    ],
+    "FAC-006": [
+      "case-fac006-complete-write-failure",
+      "case-fac006-reopen-write-failure"
+    ],
+    "FAC-007": [
+      "case-fac007-read-unavailable",
+      "case-fac007-malformed-record",
+      "case-fac007-invalid-record"
+    ],
+    "FAC-008": [
+      "case-fac008-theme-switching",
+      "case-fac008-keyboard-skip-link"
+    ]
+  }
+}
