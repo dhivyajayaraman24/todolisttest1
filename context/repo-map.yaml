@@ -1,0 +1,72 @@
+schema_version: repo-map.v1
+commit: 6e69d18                      # repo commit this map describes; a mismatch flags a stale map
+
+protected:                           # paths the coding agent must not edit
+  - .codex/
+  - docs/prd.md
+  - docs/ard.md
+
+layers:
+  backend:
+    backend/api/__init__.py: "Backend package marker; documents the FastAPI preview backend package."
+    backend/api/main.py: "FastAPI entry point; defines HealthResponse, creates app, serves GET /api/health, GET /, and GET /assets/{asset_path:path} with path-safe static file lookup."
+    backend/api/seed_demo_data.py: "Preview fixture seed command; defines PREVIEW_TASKS and write_preview_tasks(), writes .buildiq/preview-task-list.json once, and reports seed success or errors from main()."
+
+  frontend:
+    frontend/index.html: "Vite HTML shell; sets the Simple To-Do List title, root mount node, noscript message, viewport metadata, and /src/main.jsx module entry."
+    frontend/src/App.jsx: "Top-level React task page; manages theme and live status messages, renders skip link, header, TaskForm and TaskList, and wires add, toggle, and reload actions from useTaskList()."
+    frontend/src/main.jsx: "React bootstrap; creates the root at #root and renders App inside StrictMode."
+    frontend/src/tasks/TaskForm.jsx: "Task composer component; validates blank titles, focuses the input, calls onAddTask(), clears successful submissions, and renders add/error icon states."
+    frontend/src/tasks/TaskList.jsx: "Task list component; counts open/done tasks, renders loading, unavailable, empty, row, status pill, retry, storage notice, and mark-done/reopen controls."
+    frontend/src/tasks/taskModel.js: "Task domain model; defines TASK_STATUS and TASK_MODEL_ERROR plus trimTaskTitle(), validateTaskSnapshot(), createLocalTaskId(), appendOpenTask(), and updateTaskStatus()."
+    frontend/src/tasks/taskPage.css: "Task page styling; defines light/dark theme tokens, layout, form, list rows, alerts, status pills, storage notice, skip link, and responsive rules."
+    frontend/src/tasks/taskStorage.js: "Browser storage adapter; defines the simple-to-do-list:tasks:v1 key, load/write statuses and reasons, loadTasks(), saveTasks(), and createTaskStorage() around localStorage."
+    frontend/src/tasks/useTaskList.js: "React task-list controller hook; loads saved tasks, publishes cloned snapshots, adds tasks only after successful saves, toggles status, handles unavailable storage, and exposes createTask/reload/toggle actions."
+
+  tests:
+    backend/tests/conftest.py: "Backend pytest setup; inserts backend/ on sys.path so tests can import api modules."
+    backend/tests/test_health.py: "Backend health tests; verifies GET /api/health returns HTTP 200 with JSON {'status':'ok'} and no extra data."
+    backend/tests/test_seed_demo_data.py: "Backend seed tests; verifies write_preview_tasks() creates realistic open/done fixture records once and preserves an existing fixture on rerun."
+    backend/tests/test_static_delivery.py: "Backend static delivery tests; creates a temporary compiled React build and verifies /, referenced CSS asset, missing asset 404, and /api/health readiness."
+    e2e/features/feat-000-application-foundation.feature: "Gherkin scenarios for FEAT-000; covers health readiness, unsigned React entry delivery, referenced assets, and missing asset 404 behavior."
+    e2e/features/feat-001-personal-to-do-list.feature: "Gherkin scenarios for FEAT-001; covers first use, title validation, complete/reopen, persistence, storage failures, reload recovery, theme switching, and skip-link focus."
+    e2e/fixtures/feat-000-application-foundation.seed.json: "Foundation e2e request fixture; maps FAC-001 and FAC-002 to health, root, referenced asset, and missing asset HTTP requests."
+    e2e/fixtures/feat-001-personal-to-do-list.seed.json: "Task-list e2e fixture; defines the localStorage key, reusable task records, scenario cases, storage failure inputs, and FAC-to-case mappings."
+    e2e/support/seed.ts: "Foundation Playwright support helpers; loads request fixtures, resolves scenario requests, finds assets referenced by HTML, and derives expected media type patterns."
+    e2e/support/taskList.ts: "Task-list Playwright support helpers; loads task fixtures, seeds and controls localStorage failures, opens the app, locates rows/fields, performs add/toggle actions, and asserts totals and stored tasks."
+    e2e/tests/feat-000/fac-001.spec.ts: "Playwright FAC-001 test; verifies preview health endpoint readiness, status code 200, JSON status ok, and no user data fields."
+    e2e/tests/feat-000/fac-002.spec.ts: "Playwright FAC-002 tests; verifies unsigned root HTML delivery, referenced asset media type, and missing compiled asset 404 without HTML fallback."
+    e2e/tests/feat-001/fac-001.spec.ts: "Playwright FAC-001 tests; verifies first-use empty state and adding a task by button or Enter with focus reset and open totals."
+    e2e/tests/feat-001/fac-002.spec.ts: "Playwright FAC-002 tests; verifies empty and spaces-only task titles are rejected, focus returns to the invalid field, and corrected titles save."
+    e2e/tests/feat-001/fac-003.spec.ts: "Playwright FAC-003 tests; verifies marking one task done and reopening one completed task update only the selected row and totals."
+    e2e/tests/feat-001/fac-004.spec.ts: "Playwright FAC-004 tests; verifies saved tasks survive page refresh and same-profile browser reopen, including reopened status persistence."
+    e2e/tests/feat-001/fac-005.spec.ts: "Playwright FAC-005 tests; verifies failed add preserves displayed/stored state and that retry after storage recovery saves the title once."
+    e2e/tests/feat-001/fac-006.spec.ts: "Playwright FAC-006 tests; verifies failed completion and failed reopening leave status, actions, totals, and stored records unchanged."
+    e2e/tests/feat-001/fac-007.spec.ts: "Playwright FAC-007 tests; verifies unreadable or invalid saved data disables changes, preserves storage, and recovers after valid reload."
+    e2e/tests/feat-001/fac-008.spec.ts: "Playwright FAC-008 tests; verifies theme switching preserves pending input and rows, and keyboard skip link focuses the main task area."
+    frontend/src/App.test.cjs: "Jest source tests for the preview shell and page UI; verifies mount/title wiring, composer/list/storage notice declarations, and theme/skip-link behavior."
+    frontend/src/tasks/__tests__/taskModel.test.js: "Jest task model tests; verifies blank-title rejection, trimmed open task creation, duplicate-title identity, status updates, and invalid snapshot failures."
+    frontend/src/tasks/__tests__/taskPage.test.jsx: "Jest rendered task page tests; verifies safe task rendering, storage-backed add/toggle behavior, failed-write rollback, and reload recovery after invalid storage."
+    frontend/src/tasks/__tests__/taskStorage.test.js: "Jest task storage tests; verifies missing/valid localStorage loads, invalid or inaccessible records, successful snapshot writes, and failed-write preservation."
+    frontend/src/tasks/taskModel.test.cjs: "Jest CommonJS task model tests; verifies title trimming, immutable append, ID-targeted status updates, DATA-001 validation, ID generation, and fail-closed mutation errors."
+    frontend/src/tasks/taskStorage.test.cjs: "Jest CommonJS storage tests; verifies loadTasks(), saveTasks(), TASK_STORAGE_KEY writes, invalid persisted records, storage unavailability, write failures, and injected adapters."
+    frontend/src/tasks/useTaskList.test.cjs: "Jest controller tests; verifies successful add/complete/reopen publishing, reload persistence, blocked invalid mutations, failed-write rollback, and recovery after load failure."
+
+  config:
+    .gitignore: "Repository ignore rules; excludes dependencies, builds, coverage, caches, local databases, virtual environments, environment files, runtime artifacts, and harness validation reports."
+    backend/.bandit: "Bandit configuration; excludes backend virtual environments and Python cache/test cache directories from security scanning."
+    backend/requirements.txt: "Pinned backend Python dependencies for FastAPI, uvicorn, httpx, pytest, coverage, and JSON test reporting."
+    buildiq.preview.json: "BuildIQ Preview Contract v1; declares backend FastAPI and frontend React processes plus the enabled seed command with hidden login credentials."
+    e2e/.gitignore: "End-to-end test ignore rules; excludes Playwright reports, temporary files, node_modules, and local database artifacts."
+    e2e/package.json: "Playwright package manifest; marks the e2e project private, pins @playwright/test, and exposes npm test as playwright test."
+    e2e/playwright.config.ts: "Playwright configuration; runs Chromium serially, records traces/screenshots/video, builds frontend, starts FastAPI on port 4173, and waits on /api/health."
+    frontend/eslint.config.js: "Frontend ESLint flat config; applies recommended JS and react-hooks rules, browser/Jest globals, ignored build directories, and JSX component no-unused-vars exceptions."
+    frontend/package.json: "Frontend package manifest; defines Vite dev/build and Jest test scripts, React/Vite dependencies, Babel-Jest transform settings, and coverage collection targets."
+
+  docs:
+    context/repo-map.yaml: "Repository map; records the HEAD commit, protected paths, and one-line descriptions of eligible tracked backend, frontend, test, config, and documentation files."
+    DEPLOYMENT.md: "Deployment guide; documents local React/FastAPI launch, compiled build serving, managed production expectations, health endpoint, and preview task fixture seeding."
+    README.md: "Project README; names the todolisttrackk application."
+    TASK_LIST_VERIFICATION.md: "Release verification checklist; records pending persistence, privacy, responsiveness, and quality-gate evidence procedures for the task list."
+    docs/ard.md: "Architecture Requirements Document; defines React/FastAPI/localStorage architecture, static delivery, browser-only data, reliability rules, security constraints, tests, risks, and open architecture questions."
+    docs/prd.md: "Product Requirements Document; defines the personal to-do list scope, user, goals, functional requirements, privacy requirement, feature tasks, risks, and success definition."
