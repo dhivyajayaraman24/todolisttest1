@@ -14,6 +14,8 @@ const reportedJsxComponentNames = [
   'StatusPill',
   'EmptyState',
   'LoadError',
+  'LoadingState',
+  'TaskPageHarness',
 ].join('|');
 
 export default [
@@ -50,13 +52,19 @@ export default [
     },
   },
   {
-    files: ['**/*.test.cjs'],
+    files: ['**/*.test.{cjs,js,jsx}'],
     languageOptions: {
       ecmaVersion: 'latest',
       globals: {
+        ...globals.browser,
         ...globals.node,
         ...globals.jest,
       },
+    },
+  },
+  {
+    files: ['**/*.test.cjs'],
+    languageOptions: {
       sourceType: 'commonjs',
     },
   },
